@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Run Bias Audit — FairMind AI</title>
+  <link rel="stylesheet" href="/static/css/main.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-brand">
+    <a href="/" style="text-decoration:none;display:flex;align-items:center;gap:8px">
+      <span class="brand-icon">⚖️</span>
+      <span class="brand-name">FairMind <span class="brand-ai">AI</span></span>
+    </a>
+  </div>
+  <div class="nav-links">
+    <a href="/" class="nav-link">Home</a>
+    <a href="/audit" class="nav-link active">Run Audit</a>
+    <a href="/dashboard" class="nav-link">Dashboard</a>
+  </div>
+</nav>
+
+<div class="audit-page">
+  <!-- ── Left panel: Input Form ─────────────────────────────────────── -->
+  <div class="audit-form-panel">
+    <h1 class="page-title">⚖️ Bias Audit</h1>
+    <p class="page-subtitle">Analyse your AI model for fairness violations across protected attributes.</p>
+
+    <!-- Quick Demo Button -->
+    <div class="demo-bar">
+      <span>👋 No data? Try the built-in demo:</span>
+      <div class="demo-buttons">
+        <button class="btn btn-demo" onclick="runDemo('hiring','gender','medium')">Hiring / Gender (Medium Bias)</button>
+        <button class="btn btn-demo" onclick="runDemo('lending','race','high')">Lending / Race (High Bias)</button>
+        <button class="btn btn-demo" onclick="runDemo('healthcare','age_group','low')">Healthcare / Age (Low Bias)</button>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <div class="form-card">
+      <h3>Configure Audit</h3>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Domain</label>
+          <select id="domain">
+            <option value="hiring">💼 Hiring</option>
+            <option value="lending">🏦 Lending</option>
+            <option value="healthcare">🏥 Healthcare</option>
+            <option value="justice">⚖️ Justice</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Protected Attribute</label>
+          <select id="protected_attr">
+            <option value="gender">Gender</option>
+            <option value="race">Race / Ethnicity</option>
+            <option value="age_group">Age Group</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Model Predictions <span class="hint">(comma-separated 0s and 1s)</span></label>
+        <textarea id="predictions" rows="3" placeholder="1,0,1,1,0,1,0,0,1,1,0,1,0,0,1,..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Ground Truth Labels <span class="hint">(same length as predictions)</span></label>
+        <textarea id="ground_truth" rows="3" placeholder="1,1,0,1,0,1,0,1,1,0,0,1,1,0,1,..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Protected Attribute Values <span class="hint">(one per prediction)</span></label>
+        <textarea id="protected_values" rows="3" placeholder="male,female,male,female,male,..."></textarea>
+      </div>
+
+      <div class="form-row">
+        <label class="checkbox-label">
+          <input type="checkbox" id="include_remediation" checked />
+          Include Remediation Plan
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="include_compliance" checked />
+          Include Compliance Check
+        </label>
+      </div>
+
+      <button class="btn btn-primary btn-full" id="auditBtn" onclick="runAudit()">
+        🔍 Run Bias Audit
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Right panel: Results ──────────────────────────────────────── -->
+  <div class="audit-results-panel" id="resultsPanel">
+
+    <!-- Placeholder state -->
+    <div class="results-placeholder" id="placeholder">
+      <div class="placeholder-icon">🎯</div>
+      <h3>Results will appear here</h3>
+      <p>Run an audit or try one of the demo scenarios to see fairness analysis, counterfactuals, and compliance scores.</p>
+    </div>
+
+    <!-- Loading state -->
+    <div class="loading-state hidden" id="loadingState">
+      <div class="spinner"></div>
+      <h3>Analysing fairness metrics…</h3>
+      <div class="loading-steps">
+        <div class="load-step active" id="step1">📊 Computing 10+ fairness metrics</div>
+        <div class="load-step" id="step2">🤖 Generating AI explanation</div>
+        <div class="load-step" id="step3">🔄 Building counterfactuals</div>
+        <div class="load-step" id="step4">📋 Checking compliance</div>
+      </div>
+    </div>
+
+    <!-- Results content -->
+    <div class="results-content hidden" id="resultsContent">
+      <!-- Populated by JS -->
+    </div>
+
+  </div>
+</div>
+
+<script src="/static/js/audit.js"></script>
+</body>
+</html>
